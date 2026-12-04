@@ -38,7 +38,9 @@ export default function PrivacyPage() {
             <p>
               When you choose to contribute, we collect the tapering information you enter:
               medication name, dose amounts, schedule dates, taper method, and any optional
-              notes about symptoms or experience. If you attach a file, it is stored exactly as
+              notes about symptoms or experience. If you create an account, you can also answer
+              optional questions about your background (gender, race, education, employment, and
+              income) along with your birth year, your medication and taper history, and how you track symptoms. If you attach a file, it is stored exactly as
               you uploaded it. We don&apos;t extract or redact anything from it, so it may contain
               identifying details such as your name or prescriber.
             </p>
@@ -68,14 +70,19 @@ export default function PrivacyPage() {
                     <td>If signed in: yes, while stored. Guests: no.</td>
                   </tr>
                   <tr>
+                    <td>Account survey answers</td>
+                    <td>Only if you answer them when creating an account</td>
+                    <td>Yes, saved to your account profile. Your account ID is replaced by a random research ID before research use.</td>
+                  </tr>
+                  <tr>
                     <td>Name / email</td>
                     <td>Only for your login</td>
                     <td>Held in your account record. Your entries point to it by an internal ID, not by name or email.</td>
                   </tr>
                   <tr>
                     <td>Date of birth</td>
-                    <td>Only to confirm you&apos;re 18 or older</td>
-                    <td>Not stored with your entry</td>
+                    <td>Required to confirm you&apos;re 18 or older</td>
+                    <td>Only your birth year is kept, saved to your account profile. The full date is never stored. Guests&apos; dates of birth aren&apos;t stored at all.</td>
                   </tr>
                   <tr>
                     <td>Device / location</td>
@@ -109,11 +116,21 @@ export default function PrivacyPage() {
                   <p>When data is prepared for research, we remove:</p>
                   <ul>
                     <li>Your name, email, and the account ID that links an entry to you</li>
+                    <li>Your free-text notes and any attached files</li>
+                    <li>The free-text &ldquo;please specify&rdquo; answer to the survey&apos;s medication-condition question</li>
                   </ul>
                   <p>
-                    We don&apos;t automatically screen free-text notes or attached files for
-                    identifying details. Please don&apos;t include names, locations, or provider
-                    details in your notes.
+                    We replace your account ID with a random research ID. This lets researchers see
+                    that several entries and survey answers come from the same person, so your
+                    background can be compared with your tapering data over time, without your name,
+                    email, or account. The research ID can&apos;t be traced back to your account
+                    without a secret kept by the project administrators. Entry dates are reduced to
+                    the month, and your birth year is kept so research can account for age.
+                  </p>
+                  <p>
+                    Because we don&apos;t automatically screen free-text notes or attached files for
+                    identifying details, they are left out of research data entirely. Please still
+                    avoid including names, locations, or provider details in your notes.
                   </p>
                   <div className={styles.callout}>
                     Your profile page still shows your <em>own</em> history (medications, doses,
@@ -163,8 +180,8 @@ export default function PrivacyPage() {
                     out of research that&apos;s already been conducted.
                   </p>
                   <p>
-                    Exporting your data, editing past entries, and removing an attached file aren&apos;t
-                    available from the site yet. Email <strong>privacy@cascade.app</strong> and we&apos;ll
+                    Exporting your data, editing past entries, viewing or changing your survey answers,
+                    and removing an attached file aren&apos;t available from the site yet. Email <strong>privacy@cascade.app</strong> and we&apos;ll
                     handle it. Guest submissions aren&apos;t tied to you, so they can&apos;t be viewed or
                     deleted from the site, and we may not be able to find them later.
                   </p>

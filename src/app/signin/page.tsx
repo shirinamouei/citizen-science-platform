@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { isMinor, MINIMUM_AGE_DISCLAIMER } from "@/lib/age";
+import { collectSurvey } from "@/lib/survey";
 import { MedicationAutocomplete } from "@/components/MedicationAutocomplete";
 import { Turnstile } from "@/components/Turnstile";
 import styles from "./signin.module.css";
@@ -106,10 +107,11 @@ function ProgressBar({ step, total }: { step: number; total: number }) {
   );
 }
 
-function SegmentedYesNo() {
+function SegmentedYesNo({ name }: { name: string }) {
   const [value, setValue] = useState<string | undefined>(undefined);
   return (
     <div className={styles.segmented}>
+      <input type="hidden" name={name} value={value ?? ""} />
       <button
         type="button"
         className={`${styles.segBtn} ${value === "yes" ? styles.segBtnActive : ""}`}
@@ -132,10 +134,12 @@ function SegmentedYesNo() {
 
 function SelectField({
   label,
+  name,
   hint,
   options,
 }: {
   label: string;
+  name: string;
   hint?: string;
   options: string[];
 }) {
@@ -145,7 +149,7 @@ function SelectField({
       <label htmlFor={id}>
         {label} {hint && <span className={styles.hint}>{hint}</span>}
       </label>
-      <select id={id} defaultValue="">
+      <select id={id} name={name} defaultValue="">
         <option value="" disabled>
           Select one
         </option>
@@ -159,10 +163,12 @@ function SelectField({
 
 function MultiSelectQuestion({
   label,
+  name,
   hint = "Select all that apply",
   options,
 }: {
   label: string;
+  name: string;
   hint?: string;
   options: string[];
 }) {
@@ -173,7 +179,7 @@ function MultiSelectQuestion({
       <div className={styles.checkboxGroup}>
         {options.map((option) => (
           <label key={option} className={styles.checkboxItem}>
-            <input type="checkbox" />
+            <input type="checkbox" name={name} value={option} />
             {option}
           </label>
         ))}
@@ -217,7 +223,6 @@ const NOT_LISTED_CATEGORY = "Not listed above";
 
 function PrescribedConditionQuestion() {
   const [category, setCategory] = useState("");
-  const group = PRESCRIBED_CONDITION_GROUPS.find((g) => g.category === category);
   const selectId = useId();
 
   return (
@@ -243,25 +248,32 @@ function PrescribedConditionQuestion() {
           </select>
         </div>
 
-        {group && (
-          <div className={styles.checkboxGroup}>
-            {group.options.map((option) => (
+        {/* Every group stays mounted (just hidden) so boxes ticked under one
+            category are still submitted after switching to another. */}
+        {PRESCRIBED_CONDITION_GROUPS.map((g) => (
+          <div
+            key={g.category}
+            className={styles.checkboxGroup}
+            style={g.category === category ? undefined : { display: "none" }}
+          >
+            {g.options.map((option) => (
               <label key={option} className={styles.checkboxItem}>
-                <input type="checkbox" />
+                <input type="checkbox" name="prescribed_conditions" value={option} />
                 {option}
               </label>
             ))}
           </div>
-        )}
+        ))}
 
-        {category === NOT_LISTED_CATEGORY && (
-          <input
-            type="text"
-            className={styles.otherInput}
-            placeholder="Please specify"
-            aria-label="Please specify the condition"
-          />
-        )}
+        <input
+          type="text"
+          name="prescribed_condition_other"
+          className={styles.otherInput}
+          placeholder="Please specify"
+          aria-label="Please specify the condition"
+          maxLength={200}
+          style={category === NOT_LISTED_CATEGORY ? undefined : { display: "none" }}
+        />
       </div>
     </fieldset>
   );
@@ -394,7 +406,17 @@ export default function SignInPage() {
     setCreateError(null);
     setCreateSubmitting(true);
     try {
-      const { error, needsEmailConfirmation } = await signUp(email, password, preferredName, createTurnstileToken);
+      // Every survey input lives in this one form (inactive steps are only
+      // hidden), so the answers can be read in a single pass.
+      // Only the birth year is kept from the date of birth.
+      const survey = collectSurvey(new FormData(e.currentTarget), dob);
+      const { error, needsEmailConfirmation } = await signUp(
+        email,
+        password,
+        preferredName,
+        createTurnstileToken,
+        survey
+      );
       if (error) {
         setCreateError(error);
         return;
@@ -521,9 +543,11 @@ export default function SignInPage() {
 
               <div className={styles.infoNote}>
                 <strong>Why we ask:</strong>{" "}
-                these optional questions are meant to help researchers understand who&apos;s contributing.
-                Right now only your email, password, and preferred name are saved to your account;
-                your other answers are not stored. See our{" "}
+                these optional questions help researchers understand who&apos;s contributing and let us
+                compare your background with the tapering data you submit over time. Your answers are
+                saved to your account, and your name, email, and account ID are removed before
+                research use. We use your date of birth to confirm you&apos;re 18 or older and save only
+                your birth year, never the full date. See our{" "}
                 <Link href="/privacy" className="link-underline">
                   Privacy Policy
                 </Link>{" "}
@@ -687,12 +711,14 @@ export default function SignInPage() {
                     </div>
                     <SelectField
                       label="Gender"
+                      name="gender"
                       options={["Female", "Male", "Non-binary", "Prefer to self-describe", "Prefer not to say"]}
                     />
                   </div>
                   <div className={styles.fieldRow}>
                     <SelectField
                       label="Race"
+                      name="race"
                       options={[
                         "American Indian or Alaska Native",
                         "Asian",
@@ -705,6 +731,7 @@ export default function SignInPage() {
                     />
                     <SelectField
                       label="Highest level of education"
+                      name="education"
                       options={[
                         "Less than high school",
                         "High school diploma or GED",
@@ -719,6 +746,7 @@ export default function SignInPage() {
                   <div className={styles.fieldRow}>
                     <SelectField
                       label="Current employment status"
+                      name="employment_status"
                       options={[
                         "Employed full-time",
                         "Employed part-time",
@@ -732,6 +760,7 @@ export default function SignInPage() {
                     />
                     <SelectField
                       label="Annual household income"
+                      name="household_income"
                       options={[
                         "Under $25,000",
                         "$25,000–$49,999",
@@ -757,6 +786,7 @@ export default function SignInPage() {
 
                   <SelectField
                     label="How long have you been taking the medication you're currently reducing or stopping?"
+                    name="time_on_medication"
                     options={[
                       "Less than 6 months",
                       "6 months to 1 year",
@@ -770,6 +800,7 @@ export default function SignInPage() {
 
                   <SelectField
                     label="Have you tried reducing or stopping this medication before?"
+                    name="previous_taper_attempts"
                     options={[
                       "No, this is my first time",
                       "Yes, I've made 1–2 previous attempts",
@@ -782,6 +813,7 @@ export default function SignInPage() {
 
                   <SelectField
                     label="How long have you been reducing or stopping this medication?"
+                    name="current_taper_duration"
                     options={["Less than 1 month", "1–2 months", "3–6 months", "7–11 months", "1–2 years", "More than 2 years"]}
                   />
 
@@ -790,7 +822,7 @@ export default function SignInPage() {
                       Are you currently working with a healthcare provider to taper your
                       psychiatric medication?
                     </legend>
-                    <SegmentedYesNo />
+                    <SegmentedYesNo name="working_with_provider" />
                   </fieldset>
                 </div>
 
@@ -802,6 +834,7 @@ export default function SignInPage() {
 
                   <MultiSelectQuestion
                     label="What prompted you to track your withdrawal symptoms?"
+                    name="tracking_motivations"
                     options={[
                       "Curiosity about my own patterns",
                       "A recommendation from a healthcare provider",
@@ -814,11 +847,13 @@ export default function SignInPage() {
 
                   <SelectField
                     label="How often do you track withdrawal symptoms?"
+                    name="tracking_frequency"
                     options={["Daily", "A few times a week", "Weekly", "Occasionally", "Only when symptoms are severe", "I don't track regularly"]}
                   />
 
                   <MultiSelectQuestion
                     label="What do you track when recording withdrawal symptoms?"
+                    name="tracking_items"
                     options={[
                       "Physical symptoms",
                       "Emotional or mood changes",
@@ -839,6 +874,7 @@ export default function SignInPage() {
 
                   <MultiSelectQuestion
                     label="When you record withdrawal symptoms, what kind of information do you typically include?"
+                    name="tracking_info_included"
                     options={[
                       "Severity or intensity",
                       "Time of day",
@@ -852,6 +888,7 @@ export default function SignInPage() {
 
                   <MultiSelectQuestion
                     label="What tools or methods do you use to keep track of your withdrawal symptoms?"
+                    name="tracking_tools"
                     options={[
                       "Written notes / journal",
                       "Spreadsheet or app",
@@ -864,6 +901,7 @@ export default function SignInPage() {
 
                   <MultiSelectQuestion
                     label="What other aspects of your life and experiences, if any, do you record while keeping track of withdrawal symptoms?"
+                    name="tracking_other_aspects"
                     options={[
                       "Sleep quality",
                       "Diet or nutrition",
@@ -884,6 +922,7 @@ export default function SignInPage() {
 
                   <MultiSelectQuestion
                     label="What challenges, if any, have you faced when trying to track your symptoms?"
+                    name="tracking_challenges"
                     options={[
                       "Forgetting to log entries",
                       "Not knowing what to track",
@@ -897,6 +936,7 @@ export default function SignInPage() {
 
                   <MultiSelectQuestion
                     label="How do you use the information you record or keep track of?"
+                    name="tracking_info_use"
                     hint="e.g., symptoms, dosage, sleep. Select all that apply"
                     options={[
                       "To share with my healthcare provider",
@@ -919,8 +959,9 @@ export default function SignInPage() {
                       }}
                     />
                     <span>
-                      I understand that tapering data I contribute will be de-identified before it
-                      is used for research purposes, per the{" "}
+                      I understand that my survey answers and the tapering data I contribute are stored
+                      with my account, and will be de-identified before they are used for research
+                      purposes, per the{" "}
                       <Link href="/privacy" className="link-underline">
                         Privacy Policy
                       </Link>

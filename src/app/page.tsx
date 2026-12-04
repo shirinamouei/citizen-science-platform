@@ -147,7 +147,7 @@ export default function Home() {
       <section className="section-tight">
         <div className="wrap">
           <div className={styles.missionBrief}>
-            <h2>Tapering off psychiatric medication shouldn't rely on guesswork.</h2>
+            <h2>Tapering off psychiatric medication shouldn&apos;t rely on guesswork.</h2>
             <p className="lede mt-16" style={{ maxWidth: "520px", margin: "16px auto 0", textAlign: "center" }}>
               Your data helps our mission as researchers to help future
               patients taper more safely.

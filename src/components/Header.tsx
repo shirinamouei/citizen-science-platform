@@ -15,16 +15,15 @@ const navLinks = [
 export default function Header() {
   const pathname = usePathname();
   const { isSignedIn } = useAuth();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  useEffect(() => {
-    setIsMenuOpen(false);
-  }, [pathname]);
+  // Remember which page the menu was opened on; navigating elsewhere closes it
+  // without needing an effect to reset state.
+  const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
+  const isMenuOpen = menuOpenPath === pathname;
 
   useEffect(() => {
     if (!isMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsMenuOpen(false);
+      if (e.key === "Escape") setMenuOpenPath(null);
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -43,7 +42,7 @@ export default function Header() {
           aria-label="Menu"
           aria-expanded={isMenuOpen}
           aria-controls="site-menu"
-          onClick={() => setIsMenuOpen((open) => !open)}
+          onClick={() => setMenuOpenPath(isMenuOpen ? null : pathname)}
         >
           <span aria-hidden="true" />
           <span aria-hidden="true" />

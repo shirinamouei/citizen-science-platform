@@ -37,7 +37,7 @@ The site is a static export hosted on GitHub Pages with no application server. R
 
 #### Database access control (Row Level Security)
 
-**`profiles`** — the optional demographic survey collected at signup (gender, race, education, employment, income). One row per account; never joined to `entries` in any client-facing query.
+**`profiles`** — the optional survey collected at signup: demographics (gender, race, education, employment, income), medication/taper history, and symptom-tracking habits (full column list in [the migration](supabase/migrations/20261204000000_profile_survey.sql) and [survey.ts](src/lib/survey.ts)). Only the birth year (`birth_year`, see [migration](supabase/migrations/20261204000001_birth_year.sql)) is stored; the full date of birth never leaves the browser. One row per account; never joined to `entries` in any client-facing query. The answers travel in `user_metadata` at signup (there is no session yet when email confirmation is on) and `ensureProfile` in [auth-context.tsx](src/lib/auth-context.tsx) copies them into this table on first sign-in, then clears the metadata copy. For research, the only join of `profiles` to `entries` is the `research.entries_deidentified` view, which replaces `user_id` with a salted-hash `participant_id` so a person's answers and entries can be compared over time without exposing the account.
 
 ```sql
 create table profiles (
