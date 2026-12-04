@@ -19,9 +19,9 @@ const checkIcon = (
 );
 
 const dataHandlingPoints = [
-  "Identifiers removed before storage",
-  "Used only in aggregate, never sold",
-  "Delete your contributions anytime*",
+  "Account details removed before research use",
+  "Used only for research, never sold",
+  "Delete your entries anytime when signed in*",
 ];
 
 function MedicationEntryFields({
@@ -173,8 +173,8 @@ export default function UploadPage() {
         <div className="wrap">
           <h1>Log your tapering data</h1>
           <p className="lede mt-16">
-            Share as much or as little as you&apos;re comfortable with. Anything you submit is
-            stripped of identifying details before it&apos;s added to the shared dataset.
+            Share as much or as little as you&apos;re comfortable with. Your name, email, and
+            account ID are removed before your data is used for research.
           </p>
         </div>
       </section>
@@ -229,7 +229,7 @@ export default function UploadPage() {
 
             <div className={styles.field}>
               <label htmlFor={notesId}>
-                Symptoms / notes <span className={styles.hint}>(optional)</span>
+                Symptoms / notes <span className={styles.hint}>(optional, please leave out names, locations, and provider details)</span>
               </label>
               <textarea id={notesId} name="notes" placeholder="Anything you noticed during this period..." />
             </div>
@@ -252,7 +252,7 @@ export default function UploadPage() {
                   <path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3" stroke="#112845" strokeWidth="1.7" strokeLinecap="round" />
                 </svg>
                 <strong>{attachment ? attachment.file.name : "Drop a file here or click to browse"}</strong>
-                <span id={fileHintId}>{validatingFile ? "Checking file…" : "CSV, XLSX, PDF, PNG, or JPG, up to 3MB"}</span>
+                <span id={fileHintId}>{validatingFile ? "Checking file…" : "CSV, XLSX, PDF, PNG, or JPG, up to 3MB. Files are stored as-is, so remove names and other identifying details first."}</span>
                 <input
                   ref={fileInputRef}
                   id={fileInputId}
@@ -314,12 +314,12 @@ export default function UploadPage() {
             <label className={styles.consentBox} htmlFor={consentId}>
               <input id={consentId} type="checkbox" required />
               <span>
-                I understand my data will be anonymized and used in aggregate for research
+                I understand my data will be de-identified before it is used for research
                 purposes, per the{" "}
                 <Link href="/privacy" className="link-underline">
                   Privacy Policy
                 </Link>
-                . I can request deletion at any time.
+                . I can delete my entries at any time if I&apos;m signed in, or request deletion by email.
               </span>
             </label>
 
@@ -346,7 +346,10 @@ export default function UploadPage() {
           <section className={styles.sideSection} aria-labelledby={`${idBase}-side-heading`}>
             <div className={`card ${styles.sideCard}`}>
               <h2 className="heading-sm" id={`${idBase}-side-heading`}>What happens to this?</h2>
-              <p>Your name and contact details are never linked to your tapering data once submitted.</p>
+              <p>
+                If you&apos;re signed in, your entries stay linked to your account so you can manage them.
+                Guest entries aren&apos;t linked to anyone.
+              </p>
               <ul className={styles.miniList}>
                 {dataHandlingPoints.map((point) => (
                   <li key={point}>

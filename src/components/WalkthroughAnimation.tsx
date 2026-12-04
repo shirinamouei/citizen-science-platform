@@ -56,7 +56,7 @@ export default function WalkthroughAnimation({
     <div
       className={styles.walkthrough}
       role="group"
-      aria-label="Animated walkthrough: log a dose, upload it securely, anonymize it, and it joins the dataset"
+      aria-label="Animated walkthrough: log a dose, upload it securely, remove account details, and it joins the research dataset"
     >
       <div className={styles.walkthroughStage} aria-hidden="true">
         {/* Phase 1: write a journal entry */}
@@ -114,7 +114,7 @@ export default function WalkthroughAnimation({
                 <path d="M6 12.5l4 4 8-9" stroke="#1a7f4a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <div className={styles.anonLabel}>No identifying information included</div>
+            <div className={styles.anonLabel}>Account details removed</div>
           </div>
         </div>
 

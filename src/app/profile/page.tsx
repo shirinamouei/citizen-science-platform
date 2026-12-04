@@ -51,8 +51,8 @@ function buildStats(totalUploads: number, lastUpload: string) {
     },
     {
       background: "#e6f6ec",
-      value: "100%",
-      label: "Anonymized & synced",
+      value: "Private",
+      label: "Only you can see your entries",
       icon: (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
           <path d="M9 12l2 2 4-4" stroke="#146c3b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -258,7 +258,7 @@ export default function ProfilePage() {
                                 onClick={() => {
                                   if (
                                     window.confirm(
-                                      "Delete this entry? This removes it from the database and can't be undone."
+                                      "Delete this entry? This removes it from your account and from future research use, and can't be undone. If you attached a file, email privacy@cascade.app to have it removed too."
                                     )
                                   ) {
                                     deleteUpload(upload.id).catch((err) =>

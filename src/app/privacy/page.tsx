@@ -17,9 +17,9 @@ export default function PrivacyPage() {
         <div className="wrap">
           <h1>How we handle your data</h1>
           <p className="lede mt-16">
-            Your tapering data is used to help with academic research on tapering psychiatric medications. 
-            No sensitive information is attached, all contributions are completely anonymous, and your data
-            is never sold to third parties.
+            Your tapering data is used to help with academic research on tapering psychiatric medications.
+            Guest submissions aren&apos;t tied to any account, signed-in submissions are de-identified
+            before they&apos;re used for research, and your data is never sold to third parties.
           </p>
         </div>
       </section>
@@ -38,8 +38,9 @@ export default function PrivacyPage() {
             <p>
               When you choose to contribute, we collect the tapering information you enter:
               medication name, dose amounts, schedule dates, taper method, and any optional
-              notes about symptoms or experience. If you upload a file, we extract only the
-              relevant tapering fields from it.
+              notes about symptoms or experience. If you attach a file, it is stored exactly as
+              you uploaded it. We don&apos;t extract or redact anything from it, so it may contain
+              identifying details such as your name or prescriber.
             </p>
             <div className={styles.tableScroll} role="region" aria-label="What data we collect" tabIndex={0}>
               <table className={styles.dataTable}>
@@ -54,22 +55,32 @@ export default function PrivacyPage() {
                   <tr>
                     <td>Medication &amp; dose schedule</td>
                     <td>Yes</td>
-                    <td>No, after processing</td>
+                    <td>If signed in: yes, while stored, so you can see and delete it. Guests: no. Removed before research use.</td>
                   </tr>
                   <tr>
                     <td>Symptom notes</td>
                     <td>Only if you add them</td>
-                    <td>No, after processing</td>
+                    <td>If signed in: yes, while stored. Guests: no. Removed before research use.</td>
+                  </tr>
+                  <tr>
+                    <td>Attached file</td>
+                    <td>Only if you attach one</td>
+                    <td>If signed in: yes, while stored. Guests: no.</td>
                   </tr>
                   <tr>
                     <td>Name / email</td>
                     <td>Only for your login</td>
-                    <td>Kept separate from tapering data</td>
+                    <td>Held in your account record. Your entries point to it by an internal ID, not by name or email.</td>
+                  </tr>
+                  <tr>
+                    <td>Date of birth</td>
+                    <td>Only to confirm you&apos;re 18 or older</td>
+                    <td>Not stored with your entry</td>
                   </tr>
                   <tr>
                     <td>Device / location</td>
-                    <td>No</td>
-                    <td>N/A</td>
+                    <td>No location or device details. A one-way hash of your IP address is kept for about an hour to limit repeat submissions. It isn&apos;t linked to your entry or account.</td>
+                    <td>No. The hash can&apos;t be turned back into your IP address.</td>
                   </tr>
                 </tbody>
               </table>
@@ -85,29 +96,29 @@ export default function PrivacyPage() {
                     Tapering off prescription medication is often poorly documented in clinical
                     literature. Real-world schedules, including cases that didn&apos;t go smoothly,
                     help researchers and clinicians understand what safer tapering actually looks
-                    like. Your data, combined anonymously with others&apos;, becomes part of that
+                    like. Your data, de-identified and combined with others&apos;, becomes part of that
                     evidence base.
                   </p>
                 </div>
               </details>
               <details className={styles.item}>
                 <summary className={styles.summary}>
-                  <h2 id="anonymization">How we anonymize your data</h2>
+                  <h2 id="anonymization">How we de-identify your data</h2>
                 </summary>
                 <div className={styles.itemBody}>
-                  <p>Before your entry is added to the shared dataset, we remove:</p>
+                  <p>When data is prepared for research, we remove:</p>
                   <ul>
-                    <li>Your name, email, and any account identifiers</li>
-                    <li>
-                      Free-text notes are screened and stripped of anything that could identify you
-                      (names, locations, providers)
-                    </li>
-                    <li>Timestamps are generalized to the week, not the exact date and time</li>
+                    <li>Your name, email, and the account ID that links an entry to you</li>
                   </ul>
+                  <p>
+                    We don&apos;t automatically screen free-text notes or attached files for
+                    identifying details. Please don&apos;t include names, locations, or provider
+                    details in your notes.
+                  </p>
                   <div className={styles.callout}>
-                    Your profile page still shows your <em>own</em> full history so you can track
-                    your progress. Anonymization happens only when data joins the shared research
-                    dataset.
+                    Your profile page still shows your <em>own</em> history (medications, doses,
+                    notes, and status) so you can track your progress. Entries stay linked to your
+                    account until they are prepared for research.
                   </div>
                 </div>
               </details>
@@ -117,9 +128,13 @@ export default function PrivacyPage() {
                 </summary>
                 <div className={styles.itemBody}>
                   <p>
-                    Data is encrypted in transit and at rest. Access to identifiable account
-                    information is limited to a small technical team, and the anonymized research
-                    dataset is stored separately from account data entirely.
+                    Data is encrypted in transit and at rest. It is stored with Supabase (database,
+                    login, and file storage); attachments are kept in a private bucket and aren&apos;t
+                    shown on the site. Account details and tapering entries live in the same
+                    database, separated by access rules so signed-in users can only read their own
+                    entries, and guests can&apos;t read anything back. Access to the database itself
+                    is limited to the project&apos;s administrators. We also use Cloudflare Turnstile
+                    to block spam, and the site is hosted on GitHub Pages.
                   </p>
                 </div>
               </details>
@@ -129,8 +144,8 @@ export default function PrivacyPage() {
                 </summary>
                 <div className={styles.itemBody}>
                   <p>
-                    Aggregated, anonymized data may be shared with qualified researchers and
-                    clinicians studying medication tapering. We do not sell data to advertisers,
+                    De-identified data (without your name, email, or account ID) may be shared with
+                    qualified researchers and clinicians studying medication tapering. We do not sell data to advertisers,
                     insurers, or employers, and we never share identifiable information without your
                     explicit, separate consent.
                   </p>
@@ -142,10 +157,16 @@ export default function PrivacyPage() {
                 </summary>
                 <div className={styles.itemBody}>
                   <p>
-                    From your profile, you can export everything you&apos;ve submitted, edit past
-                    entries, or delete a submission at any time. Deleting a submission removes it from
-                    future use, but if it was already incorporated into a research dataset, it can&apos;t
-                    be pulled back out of research that&apos;s already been conducted.
+                    If you&apos;re signed in, you can see everything you&apos;ve submitted on your profile and
+                    delete any entry at any time. Deleting an entry removes it from future use, but
+                    if it was already incorporated into a research dataset, it can&apos;t be pulled back
+                    out of research that&apos;s already been conducted.
+                  </p>
+                  <p>
+                    Exporting your data, editing past entries, and removing an attached file aren&apos;t
+                    available from the site yet. Email <strong>privacy@cascade.app</strong> and we&apos;ll
+                    handle it. Guest submissions aren&apos;t tied to you, so they can&apos;t be viewed or
+                    deleted from the site, and we may not be able to find them later.
                   </p>
                 </div>
               </details>

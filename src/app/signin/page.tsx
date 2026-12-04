@@ -521,8 +521,9 @@ export default function SignInPage() {
 
               <div className={styles.infoNote}>
                 <strong>Why we ask:</strong>{" "}
-                these optional questions help researchers understand who&apos;s contributing.
-                Your answers are anonymized. See our{" "}
+                these optional questions are meant to help researchers understand who&apos;s contributing.
+                Right now only your email, password, and preferred name are saved to your account;
+                your other answers are not stored. See our{" "}
                 <Link href="/privacy" className="link-underline">
                   Privacy Policy
                 </Link>{" "}
@@ -918,8 +919,8 @@ export default function SignInPage() {
                       }}
                     />
                     <span>
-                      I understand my responses will be anonymized and used in aggregate for
-                      research purposes, per the{" "}
+                      I understand that tapering data I contribute will be de-identified before it
+                      is used for research purposes, per the{" "}
                       <Link href="/privacy" className="link-underline">
                         Privacy Policy
                       </Link>

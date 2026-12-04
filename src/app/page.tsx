@@ -5,9 +5,9 @@ import styles from "./home.module.css";
 
 const walkthroughSteps = [
   { title: "You log a dose", description: "Write a quick journal entry about your taper." },
-  { title: "Securely uploaded", description: "One click sends it through an encrypted upload." },
-  { title: "Anonymized", description: "Identifying details are stripped before anything is stored." },
-  { title: "Joins the dataset", description: "Your entry joins hundreds of anonymous contributions." },
+  { title: "Securely uploaded", description: "One click sends it over an encrypted connection." },
+  { title: "De-identified", description: "Account details are removed before your entry is used for research." },
+  { title: "Joins the dataset", description: "Your entry can join the de-identified research dataset." },
 ];
 
 function formatDate(date: Date) {
@@ -28,8 +28,8 @@ function getWalkthroughDates() {
 const howItWorksSteps = [
   { title: "Create a profile", description: "Create an account, including as little or as much information as you want." },
   { title: "Log your data", description: "Enter medications, doses, and tapering notes as you go." },
-  { title: "We strip identifiers", description: "Personal details are removed before data is aggregated." },
-  { title: "Data helps others", description: "Aggregated trends inform research and future patients." },
+  { title: "We remove identifiers", description: "Account details are removed before data is used for research." },
+  { title: "Data helps others", description: "De-identified data informs research and future patients." },
 ];
 
 export default function Home() {
@@ -51,13 +51,13 @@ export default function Home() {
             </p>
             <div className={styles.heroStats}>
               <div>
-                <strong>100%</strong>
-                <span>Anonymized</span>
+                <strong>Never</strong>
+                <span>Sold to third parties</span>
               </div>
               <div>
                 <strong>24/7</strong>
-                <span>Dlete anytime</span>
-              </div> 
+                <span>Delete anytime when signed in</span>
+              </div>
             </div>
           </div>
 

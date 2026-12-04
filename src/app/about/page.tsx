@@ -24,7 +24,7 @@ const values = [
   {
     background: "#fff3e0",
     title: "Privacy by default",
-    description: "Identifying details are removed before your data reaches a researcher.",
+    description: "Your name, email, and account ID are removed before your data is used for research.",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
         <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke="#FF9500" strokeWidth="1.6" />
